@@ -11,9 +11,11 @@
     # ATTENTION: temporary pin for packages that Hydra failed to build in the
     # current nixos-unstable, so they'd compile locally (huge builds):
     #   - codex 0.167.0 (aws-lc-sys; fixed in >= 0.167.1)
-    #   - opencode 2.2.5 (not cached; would also compile Node.js)
-    # This older unstable rev has cached, working builds of both. Drop each
-    # entry from the overlay below once nixos-unstable has it cached again.
+    #   - opencode 2.2.5 (not cached; would also compile Node.js), and
+    #     opencode-desktop with it (same version, built on opencode)
+    #   - tectonic 0.17.0 (not cached; a chatgpt runtime dependency)
+    # This older unstable rev has cached, working builds of all of them. Drop
+    # each entry from the overlay below once nixos-unstable has it cached again.
     nixpkgs-unstable-pinned.url = "github:NixOS/nixpkgs/55bfb4d7437bd4e09ab7cba58a43bd68eb310044";
 
     # Home Manager (matching NixOS 26.05)
@@ -82,13 +84,23 @@
         })
         # Take broken-in-unstable packages from the pinned rev (see
         # nixpkgs-unstable-pinned input).
-        (final: prev: {
-          unstable = prev.unstable // {
-            inherit (import nixpkgs-unstable-pinned { inherit system; }) codex opencode;
-          };
-        })
+        (final: prev:
+          let
+            pinned = import nixpkgs-unstable-pinned { inherit system; };
+          in
+          {
+            unstable = prev.unstable // {
+              inherit (pinned) codex opencode opencode-desktop;
+              # chatgpt itself is unfree (never cached) but is only a .deb
+              # repack; point its runtime deps at the pinned, cached builds.
+              chatgpt = prev.unstable.chatgpt.override {
+                inherit (pinned) codex tectonic-unwrapped;
+              };
+            };
+          })
         nur.overlays.default
         (import ./overlays/claudebar.nix)
+        (import ./overlays/claude-desktop.nix)
         (import ./overlays/herdr-desktop.nix)
         #(import ./overlays/duplicati-gui.nix)  # Duplicati disabled — see modules/nixos/backup.nix
       ];

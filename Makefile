@@ -12,7 +12,7 @@ endif
 
 # Declare phony targets
 .PHONY: help init install switch test boot update upgrade clean gc show fmt check copy-hardware \
-        scan audit 2fa ssh-keygen claudebar-update logs generations rollback
+        scan audit 2fa ssh-keygen claudebar-update claude-desktop-update logs generations rollback
 
 # Default configuration name
 CONFIG ?= workstation
@@ -68,6 +68,7 @@ help:
 
 	Maintenance:
 	  make claudebar-update [VER=x.y.z] - Update ClaudeBar (auto-discovers latest; VER pins a specific version)
+	  make claude-desktop-update [VER=x.y.z] - Update Claude Desktop from Anthropic's apt repo (latest unless VER given)
 
 	Configuration: $(CONFIG)
 	Install Path: $(INSTALL_PATH)
@@ -233,6 +234,57 @@ claudebar-update:
 	  version: $$CURRENT -> $$TARGET
 	  hash:    $$SRI
 	Review with: git diff $$OVERLAY
+	Apply with:  make switch
+	EOF
+
+# Update Claude Desktop package (overlays/claude-desktop/package.nix) to the
+# latest version in Anthropic's apt repository; pass VER=x.y.z to pin one.
+# The SHA256 comes from the repo's Packages index, so nothing is downloaded.
+claude-desktop-update:
+	PKG=overlays/claude-desktop/package.nix
+	REPO=https://downloads.claude.ai/claude-desktop/apt/stable
+	CURRENT=$$(grep -oP 'version = "\K[^"]+' $$PKG)
+	INDEX=$$(curl -fsSL "$$REPO/dists/stable/main/binary-amd64/Packages" 2>/dev/null || true)
+	if [ -z "$$INDEX" ]; then
+		echo "WARNING: Could not fetch the apt index from $$REPO."
+		echo "Keeping currently pinned version: $$CURRENT (no changes made)."
+		exit 0
+	fi
+	# One "version<TAB>sha256" line per claude-desktop entry in the index.
+	ENTRIES=$$(awk 'BEGIN { RS = ""; FS = "\n" }
+		{
+			p = ""; v = ""; h = ""
+			for (i = 1; i <= NF; i++) {
+				if ($$i == "Package: claude-desktop") p = 1
+				if ($$i ~ /^Version: /) v = substr($$i, 10)
+				if ($$i ~ /^SHA256: /) h = substr($$i, 9)
+			}
+			if (p && v != "" && h != "") print v "\t" h
+		}' <<< "$$INDEX" | sort -V)
+	if [ -n "$(VER)" ]; then
+		TARGET="$(VER)"
+		echo "Using user-supplied version: $$TARGET"
+	else
+		TARGET=$$(tail -n1 <<< "$$ENTRIES" | cut -f1)
+		echo "Latest version in apt repo: $$TARGET"
+	fi
+	if [ "$$TARGET" = "$$CURRENT" ]; then
+		echo "Already at version $$TARGET — nothing to do."
+		exit 0
+	fi
+	HEX=$$(awk -F '\t' -v t="$$TARGET" '$$1 == t { print $$2 }' <<< "$$ENTRIES")
+	if [ -z "$$HEX" ]; then
+		echo "ERROR: version $$TARGET not found in the apt index."
+		exit 1
+	fi
+	SRI=$$(nix hash convert --hash-algo sha256 --to sri "$$HEX")
+	sed -i -E "s|version = \"[^\"]*\";|version = \"$$TARGET\";|" $$PKG
+	sed -i -E "s|hash = \"sha256-[^\"]*\";|hash = \"$$SRI\";|" $$PKG
+	cat <<-EOF
+	Updated $$PKG:
+	  version: $$CURRENT -> $$TARGET
+	  hash:    $$SRI
+	Review with: git diff $$PKG
 	Apply with:  make switch
 	EOF
 

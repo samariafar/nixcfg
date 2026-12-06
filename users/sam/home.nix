@@ -94,7 +94,12 @@
       warp
       jetbrains.webstorm
     ] ++ (with pkgs.unstable; [
+      # Official ChatGPT Linux app (includes Codex). Unfree, so not on
+      # cache.nixos.org — builds locally, but it's only a .deb repack.
+      chatgpt
       claude-code
+      # Official Claude Desktop Linux beta, see overlays/claude-desktop.nix.
+      claude-desktop
       codex
       #gemini-cli
       # `herdr` is the terminal agent multiplexer (the `herdr` CLI).
@@ -108,6 +113,7 @@
       # obsidian on stable (1.10.3) pins EOL electron_40; unstable (1.12.7+) uses electron_41.
       obsidian
       opencode
+      opencode-desktop
       #winboat
     ])
     # `pkgs.nodePackages` was removed in nixpkgs 26.05 — the packages it held
