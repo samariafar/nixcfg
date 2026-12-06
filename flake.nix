@@ -92,9 +92,14 @@
             unstable = prev.unstable // {
               inherit (pinned) codex opencode opencode-desktop;
               # chatgpt itself is unfree (never cached) but is only a .deb
-              # repack; point its runtime deps at the pinned, cached builds.
+              # repack. tectonic comes from the pinned, cached build. codex =
+              # null keeps the app's own bundled codex: the pinned 0.162.1 is
+              # too old for the app ("Organization settings could not be
+              # loaded" — it lacks the application-requirements API), and
+              # the matching unstable 0.167.0 doesn't build.
               chatgpt = prev.unstable.chatgpt.override {
-                inherit (pinned) codex tectonic-unwrapped;
+                codex = null;
+                inherit (pinned) tectonic-unwrapped;
               };
             };
           })
