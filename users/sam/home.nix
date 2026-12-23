@@ -51,7 +51,7 @@
       eyedropper
       #freecad
       #gcolor3  # Switched back to Eyedropper; kept commented as fallback.
-      #gitkraken
+      gitkraken
       gnome-decoder
       #gnome-obfuscate  # Switched back to Gradia; kept commented as fallback.
       go

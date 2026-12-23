@@ -353,7 +353,7 @@ in
         "dev.zed.Zed.desktop"
         #"lm-studio.desktop"
         #"bruno.desktop"
-        #"gitkraken.desktop"
+        "gitkraken.desktop"
         #"SourceGit.desktop"
         #"imhex.desktop"
         #"io.gitlab.liferooter.TextPieces.desktop"
