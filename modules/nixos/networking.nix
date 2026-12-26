@@ -3,6 +3,10 @@
 {
   networking.hostName = "workstation";
 
+  # Allow unprivileged processes (CLI tools) to bind TCP port 80.
+  # FIXME: broad privilege relaxation for all users/ports ≥80; scope with a capability instead.
+  boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 80;
+
   # Prefer Cloudflare's NTP server, then fall back to upstream defaults.
   networking.timeServers = [ "time.cloudflare.com" ] ++ options.networking.timeServers.default;
   networking.networkmanager = {
