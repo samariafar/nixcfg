@@ -358,6 +358,14 @@
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/return-youtube-dislikes/latest.xpi";
           default_area = "menupanel";
         };
+
+        # ChatGPT in Sidebar — ChatGPT in the sidebar with a toggle shortcut.
+        # GUID confirmed via AMO API.
+        "{28b7b9b8-aab9-4034-8628-26d955bf7713}" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/chatgpt-in-sidebar/latest.xpi";
+          default_area = "menupanel";
+        };
       };
     };
 
