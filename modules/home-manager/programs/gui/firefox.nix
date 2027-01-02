@@ -366,6 +366,14 @@
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/chatgpt-in-sidebar/latest.xpi";
           default_area = "menupanel";
         };
+
+        # Linkwarden — save bookmarks/pages to Linkwarden. GUID confirmed
+        # via AMO API.
+        "jordanlinkwarden@gmail.com" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/linkwarden/latest.xpi";
+          default_area = "menupanel";
+        };
       };
     };
 
@@ -396,7 +404,7 @@
           flagfox
           metamask
           multi-account-containers
-          raindropio
+          # raindropio  # disabled — replaced by Linkwarden
           sidebery
           simple-translate
           sponsorblock
