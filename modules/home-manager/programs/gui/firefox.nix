@@ -375,13 +375,9 @@
           default_area = "menupanel";
         };
 
-        # Linkwarden — save bookmarks/pages to Linkwarden. GUID confirmed
-        # via AMO API.
-        "jordanlinkwarden@gmail.com" = {
-          installation_mode = "force_installed";
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/linkwarden/latest.xpi";
-          default_area = "menupanel";
-        };
+        # Linkwarden — NUR-managed (profiles.default.extensions.packages).
+        # Policy entry only pins its button to the toolbar.
+        "jordanlinkwarden@gmail.com".default_area = "navbar";
       };
     };
 
@@ -410,6 +406,7 @@
         packages = with pkgs.nur.repos.rycee.firefox-addons; [
           bitwarden
           flagfox
+          linkwarden
           metamask
           multi-account-containers
           # raindropio  # disabled — replaced by Linkwarden
