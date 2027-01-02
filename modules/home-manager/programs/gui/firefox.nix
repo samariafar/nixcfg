@@ -359,6 +359,14 @@
           default_area = "menupanel";
         };
 
+        # Superpower ChatGPT — disabled (replaced by ChatGPT in Sidebar).
+        # Recovered from dangling commit 900c422 (dropped in a rebase).
+        # "cjiggdeafkdppmdmlcdpfigbalcgbkpg@fancydino.com" = {
+        #   installation_mode = "force_installed";
+        #   install_url = "https://addons.mozilla.org/firefox/downloads/latest/superpower-chatgpt/latest.xpi";
+        #   default_area = "menupanel";
+        # };
+
         # ChatGPT in Sidebar — ChatGPT in the sidebar with a toggle shortcut.
         # GUID confirmed via AMO API.
         "{28b7b9b8-aab9-4034-8628-26d955bf7713}" = {
